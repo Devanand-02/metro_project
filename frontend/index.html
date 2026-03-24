@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metro Ticket System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Progress Bar -->
+  <header class="app-header">
+    <div class="logo">🚇 MetroPass</div>
+    <div class="progress-track">
+      <div class="progress-step active" data-step="1">
+        <div class="step-dot">1</div><span>User</span>
+      </div>
+      <div class="progress-line"></div>
+      <div class="progress-step" data-step="2">
+        <div class="step-dot">2</div><span>Journey</span>
+      </div>
+      <div class="progress-line"></div>
+      <div class="progress-step" data-step="3">
+        <div class="step-dot">3</div><span>Preview</span>
+      </div>
+      <div class="progress-line"></div>
+      <div class="progress-step" data-step="4">
+        <div class="step-dot">4</div><span>Payment</span>
+      </div>
+      <div class="progress-line"></div>
+      <div class="progress-step" data-step="5">
+        <div class="step-dot">5</div><span>Ticket</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <!-- ── Step 1: User Type ──────────────────────────────────── -->
+    <section class="step-card active" id="step-1">
+      <div class="step-header">
+        <h2>Who are you?</h2>
+        <p class="subtitle">Tell us if you're a new or returning passenger.</p>
+      </div>
+
+      <div class="user-type-grid">
+        <button class="user-type-btn active" id="btn-new-user" onclick="selectUserType('new')">
+          <span class="type-icon">🆕</span>
+          <strong>New User</strong>
+          <small>Create a passenger ID</small>
+        </button>
+        <button class="user-type-btn" id="btn-existing-user" onclick="selectUserType('existing')">
+          <span class="type-icon">👤</span>
+          <strong>Existing User</strong>
+          <small>Use my passenger ID</small>
+        </button>
+      </div>
+
+      <div id="new-user-info">
+        <div class="info-box">
+          <span class="info-label">Your Passenger ID</span>
+          <span class="info-value" id="generated-id">—</span>
+          <small>This ID has been assigned to you automatically.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="new-full-name">Full Name <span class="req">*</span></label>
+          <input type="text" id="new-full-name" placeholder="e.g. Priya Sharma" />
+        </div>
+        <div class="form-group">
+          <label for="new-phone">Phone Number <span class="opt">(optional)</span></label>
+          <input type="tel" id="new-phone" placeholder="e.g. 9876543210" />
+        </div>
+        <div class="form-group">
+          <label for="new-email">Email <span class="opt">(optional)</span></label>
+          <input type="email" id="new-email" placeholder="e.g. priya@email.com" />
+        </div>
+      </div>
+
+      <div id="existing-user-input" class="form-group hidden">
+        <label for="existing-passenger-id">Enter your Passenger ID</label>
+        <input
+          type="number"
+          id="existing-passenger-id"
+          placeholder="e.g. 1042"
+          min="1"
+          oninput="onPidInput()"
+          onblur="validatePassengerId()"
+        />
+        <div id="pid-validation-msg" class="pid-msg"></div>
+      </div>
+
+      <div id="step1-error" class="error-msg"></div>
+      <div class="nav-buttons">
+        <span></span>
+        <button class="btn-primary" onclick="goToStep2()">Next →</button>
+      </div>
+    </section>
+
+    <!-- ── Step 2: Journey Selection ─────────────────────────── -->
+    <section class="step-card" id="step-2">
+      <div class="step-header">
+        <h2>Choose Your Journey</h2>
+        <p class="subtitle">Select your boarding and destination stations.</p>
+      </div>
+
+      <div class="form-group">
+        <label for="from-station">🟢 From Station</label>
+        <select id="from-station">
+          <option value="">-- Loading stations... --</option>
+        </select>
+      </div>
+
+      <div class="route-arrow">↓</div>
+
+      <div class="form-group">
+        <label for="to-station">🔴 To Station</label>
+        <select id="to-station">
+          <option value="">-- Loading stations... --</option>
+        </select>
+      </div>
+
+      <div id="step2-error" class="error-msg"></div>
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="goToStep(1)">← Back</button>
+        <button class="btn-primary" onclick="goToStep3()">Next →</button>
+      </div>
+    </section>
+
+    <!-- ── Step 3: Ticket Preview ─────────────────────────────── -->
+    <section class="step-card" id="step-3">
+      <div class="step-header">
+        <h2>Review Your Trip</h2>
+        <p class="subtitle">Confirm the details before issuing your ticket.</p>
+      </div>
+
+      <div class="preview-grid">
+        <div class="preview-item">
+          <span class="preview-label">Passenger ID</span>
+          <span class="preview-value" id="preview-pid">—</span>
+        </div>
+        <div class="preview-item">
+          <span class="preview-label">From</span>
+          <span class="preview-value" id="preview-from">—</span>
+        </div>
+        <div class="preview-item">
+          <span class="preview-label">To</span>
+          <span class="preview-value" id="preview-to">—</span>
+        </div>
+      </div>
+
+      <div id="step3-error" class="error-msg"></div>
+      <div id="step3-loading" class="loading-msg hidden">Issuing ticket…</div>
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="goToStep(2)">← Back</button>
+        <button class="btn-primary" id="btn-confirm" onclick="confirmTicket()">Confirm Ticket ✓</button>
+      </div>
+    </section>
+
+    <!-- ── Step 4: Payment ───────────────────────────────────── -->
+    <section class="step-card" id="step-4">
+      <div class="step-header">
+        <h2>Payment</h2>
+        <p class="subtitle">Complete your payment to activate the ticket.</p>
+      </div>
+
+      <div class="preview-grid">
+        <div class="preview-item">
+          <span class="preview-label">Ticket ID</span>
+          <span class="preview-value" id="pay-ticket-id">—</span>
+        </div>
+        <div class="preview-item">
+          <span class="preview-label">Payment Method</span>
+          <span class="preview-value">💳 CARD</span>
+        </div>
+      </div>
+
+      <div class="card-visual">
+        <div class="card-chip"></div>
+        <div class="card-number">•••• •••• •••• ••••</div>
+        <div class="card-label">METRO CARD</div>
+      </div>
+
+      <div id="step4-error" class="error-msg"></div>
+      <div id="step4-loading" class="loading-msg hidden">Processing payment…</div>
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="goToStep(3)">← Back</button>
+        <button class="btn-primary" id="btn-pay" onclick="payNow()">Pay Now 💳</button>
+      </div>
+    </section>
+
+    <!-- ── Step 5: Final Ticket ──────────────────────────────── -->
+    <section class="step-card" id="step-5">
+      <div class="step-header">
+        <h2>Your Ticket is Ready!</h2>
+        <p class="subtitle">Show this at the gate to board.</p>
+      </div>
+
+      <div class="ticket-card">
+        <div class="ticket-header">
+          <span class="ticket-logo">🚇 MetroPass</span>
+          <span class="ticket-badge">ACTIVE</span>
+        </div>
+
+        <div class="ticket-route">
+          <div class="ticket-station">
+            <span class="station-dot from-dot"></span>
+            <div>
+              <small>FROM</small>
+              <strong id="ticket-from">—</strong>
+            </div>
+          </div>
+          <div class="route-line-visual">
+            <div class="route-dots"></div>
+          </div>
+          <div class="ticket-station">
+            <span class="station-dot to-dot"></span>
+            <div>
+              <small>TO</small>
+              <strong id="ticket-to">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="ticket-divider">
+          <div class="notch left"></div>
+          <div class="dashed-line"></div>
+          <div class="notch right"></div>
+        </div>
+
+        <div class="ticket-details-grid">
+        <div class="ticket-detail">
+       <small>Ticket ID</small>
+       <strong id="ticket-id">—</strong>
+        </div>
+
+        <div class="ticket-detail">
+        <small>Passenger</small>
+        <strong id="ticket-pid">—</strong>
+        </div>
+
+        <div class="ticket-detail">
+        <small>Fare</small>
+      <strong id="ticket-fare">—</strong>
+      </div>
+
+  <!-- 🔥 ADD THIS -->
+  <div class="ticket-detail">
+    <small>Line</small>
+    <strong id="ticket-line">—</strong>
+  </div>
+
+  <div class="ticket-detail">
+    <small>Issued At</small>
+    <strong id="ticket-time">—</strong>
+  </div>
+</div>
+
+        <div class="ticket-qr">
+          <div class="qr-box">
+            <div class="qr-inner">
+              <!-- SVG fake QR -->
+              <svg viewBox="0 0 100 100" width="100" height="100" xmlns="http://www.w3.org/2000/svg">
+                <rect x="5" y="5" width="30" height="30" fill="none" stroke="#1a1a2e" stroke-width="5"/>
+                <rect x="13" y="13" width="14" height="14" fill="#1a1a2e"/>
+                <rect x="65" y="5" width="30" height="30" fill="none" stroke="#1a1a2e" stroke-width="5"/>
+                <rect x="73" y="13" width="14" height="14" fill="#1a1a2e"/>
+                <rect x="5" y="65" width="30" height="30" fill="none" stroke="#1a1a2e" stroke-width="5"/>
+                <rect x="13" y="73" width="14" height="14" fill="#1a1a2e"/>
+                <rect x="45" y="5" width="8" height="8" fill="#1a1a2e"/>
+                <rect x="55" y="5" width="8" height="8" fill="#1a1a2e"/>
+                <rect x="45" y="15" width="8" height="8" fill="#1a1a2e"/>
+                <rect x="45" y="45" width="8" height="8" fill="#1a1a2e"/>
+                <rect x="55" y="55" width="8" height="8" fill="#1a1a2e"/>
+                <rect x="65" y="45" width="8" height="8" fill="#1a1a2e"/>
+                <rect x="75" y="45" width="8" height="8" fill="#1a1a2e"/>
+                <rect x="65" y="55" width="8" height="8" fill="#1a1a2e"/>
+                <rect x="45" y="65" width="8" height="8" fill="#1a1a2e"/>
+                <rect x="55" y="75" width="8" height="8" fill="#1a1a2e"/>
+                <rect x="75" y="65" width="8" height="8" fill="#1a1a2e"/>
+                <rect x="65" y="75" width="8" height="8" fill="#1a1a2e"/>
+                <rect x="85" y="75" width="8" height="8" fill="#1a1a2e"/>
+              </svg>
+            </div>
+          </div>
+          <p class="qr-hint">Scan at the gate</p>
+        </div>
+      </div>
+
+      <div class="step5-actions">
+        <button class="btn-secondary btn-new-journey" onclick="resetFlow()">+ Start New Journey</button>
+        <button class="btn-danger" id="btn-cancel" onclick="cancelTicket()">✕ Cancel Ticket</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

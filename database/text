@@ -1,0 +1,232 @@
+====================================================
+METRO TICKET MANAGEMENT SYSTEM - DATABASE SETUP
+====================================================
+
+STEP 1: OPEN PGADMIN 4
+----------------------
+- Open pgAdmin 4
+- Enter your master password
+
+----------------------------------------------------
+
+STEP 2: REGISTER SERVER (if not already)
+----------------------------------------
+Right click "Servers" → Register → Server
+
+General:
+  Name: PostgreSQL
+
+Connection:
+  Host: localhost
+  Port: 5432
+  Username: postgres
+  Password: (your password)
+
+Click SAVE
+
+----------------------------------------------------
+
+STEP 3: CREATE DATABASE
+-----------------------
+Right click "Databases" → Create → Database
+
+Name:
+  metro_db
+
+Click SAVE
+
+----------------------------------------------------
+
+STEP 4: OPEN QUERY TOOL
+-----------------------
+- Click metro_db
+- Click "Query Tool"
+
+----------------------------------------------------
+
+STEP 5: CREATE TABLES
+---------------------
+
+-- PASSENGERS
+CREATE TABLE passengers (
+    passenger_id INT PRIMARY KEY,
+    full_name TEXT,
+    phone_number TEXT,
+    email TEXT
+);
+
+-- STATIONS
+CREATE TABLE stations (
+    station_id SERIAL PRIMARY KEY,
+    station_name TEXT
+);
+
+-- METRO LINES
+CREATE TABLE metro_lines (
+    line_id SERIAL PRIMARY KEY,
+    line_name TEXT,
+    line_color TEXT
+);
+
+-- CONNECTIONS (Station ↔ Line mapping)
+CREATE TABLE connections (
+    connection_id SERIAL PRIMARY KEY,
+    line_id INT REFERENCES metro_lines(line_id),
+    station_id INT REFERENCES stations(station_id),
+    station_order INT
+);
+
+-- TRAINS
+CREATE TABLE trains (
+    train_id SERIAL PRIMARY KEY,
+    line_id INT REFERENCES metro_lines(line_id),
+    train_name TEXT
+);
+
+-- TRAIN SCHEDULE
+CREATE TABLE train_schedule (
+    schedule_id SERIAL PRIMARY KEY,
+    train_id INT REFERENCES trains(train_id),
+    station_id INT REFERENCES stations(station_id),
+    arrival_time TIME,
+    departure_time TIME
+);
+
+-- TICKETS
+CREATE TABLE tickets (
+    ticket_id SERIAL PRIMARY KEY,
+    passenger_id INT REFERENCES passengers(passenger_id),
+    entry_station_id INT,
+    exit_station_id INT,
+    status TEXT DEFAULT 'ACTIVE',
+    valid_until TIMESTAMP
+);
+
+-- PAYMENTS
+CREATE TABLE payments (
+    payment_id SERIAL PRIMARY KEY,
+    ticket_id INT REFERENCES tickets(ticket_id),
+    payment_method TEXT
+);
+
+----------------------------------------------------
+
+STEP 6: INSERT SAMPLE DATA
+--------------------------
+
+-- STATIONS
+INSERT INTO stations (station_name) VALUES
+('Central Station'),
+('North Park'),
+('South Hill'),
+('East Side'),
+('West End');
+
+-- METRO LINE
+INSERT INTO metro_lines (line_name, line_color)
+VALUES ('Blue Line', 'Blue');
+
+-- CONNECTIONS
+INSERT INTO connections (line_id, station_id, station_order) VALUES
+(1, 1, 1),
+(1, 2, 2),
+(1, 3, 3),
+(1, 4, 4),
+(1, 5, 5);
+
+-- TRAIN
+INSERT INTO trains (line_id, train_name)
+VALUES (1, 'Metro Express');
+
+-- TRAIN SCHEDULE
+INSERT INTO train_schedule (train_id, station_id, arrival_time, departure_time) VALUES
+(1, 1, '10:00:00', '10:02:00'),
+(1, 2, '10:10:00', '10:12:00'),
+(1, 3, '10:20:00', '10:22:00'),
+(1, 4, '10:30:00', '10:32:00'),
+(1, 5, '10:40:00', '10:42:00');
+
+----------------------------------------------------
+
+STEP 7: TEST QUERIES
+---------------------
+
+-- CHECK PASSENGERS
+SELECT * FROM passengers;
+
+-- CHECK STATIONS
+SELECT * FROM stations;
+
+-- CHECK LINES
+SELECT * FROM metro_lines;
+
+-- CHECK CONNECTIONS
+SELECT * FROM connections;
+
+-- CHECK TRAIN SCHEDULE
+SELECT * FROM train_schedule;
+
+-- CHECK TICKETS
+SELECT * FROM tickets;
+
+-- CHECK PAYMENTS
+SELECT * FROM payments;
+
+----------------------------------------------------
+
+STEP 8: FINAL VERIFICATION
+--------------------------
+
+-- PASSENGER DETAILS
+SELECT passenger_id, full_name, phone_number, email
+FROM passengers
+ORDER BY passenger_id DESC;
+
+-- TICKETS (IMPORTANT)
+SELECT ticket_id, passenger_id, entry_station_id, exit_station_id, status, valid_until
+FROM tickets
+ORDER BY ticket_id DESC;
+
+-- PAYMENTS
+SELECT payment_id, ticket_id, payment_method
+FROM payments
+ORDER BY payment_id DESC;
+
+----------------------------------------------------
+
+STEP 9: JOIN CHECK (ADVANCED)
+-----------------------------
+
+-- SHOW FULL TICKET INFO
+SELECT 
+    p.full_name,
+    t.ticket_id,
+    s1.station_name AS from_station,
+    s2.station_name AS to_station,
+    ml.line_name,
+    ts.arrival_time,
+    t.status
+FROM tickets t
+JOIN passengers p ON t.passenger_id = p.passenger_id
+JOIN stations s1 ON t.entry_station_id = s1.station_id
+JOIN stations s2 ON t.exit_station_id = s2.station_id
+LEFT JOIN connections c ON c.station_id = t.entry_station_id
+LEFT JOIN metro_lines ml ON ml.line_id = c.line_id
+LEFT JOIN train_schedule ts ON ts.station_id = t.entry_station_id;
+
+----------------------------------------------------
+
+STEP 10: IMPORTANT CHECKS
+-------------------------
+
+✔ entry_station_id should NOT be NULL  
+✔ exit_station_id should NOT be NULL  
+✔ passenger details should be stored  
+✔ payment linked to ticket  
+✔ ticket status updates on cancel  
+✔ train line and arrival time fetched correctly  
+
+----------------------------------------------------
+
+END OF FILE
+====================================================

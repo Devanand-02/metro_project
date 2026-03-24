@@ -1,0 +1,27 @@
+SELECT passenger_id, full_name, phone_number, email
+FROM passengers
+ORDER BY passenger_id DESC;
+
+
+SELECT ticket_id, passenger_id, entry_station_id, exit_station_id, status, valid_until
+FROM tickets
+ORDER BY ticket_id DESC;
+
+
+SELECT payment_id, ticket_id, payment_method
+FROM payments
+ORDER BY payment_id DESC;
+
+///////////////////////
+
+SELECT ticket_id, status
+FROM tickets
+ORDER BY ticket_id DESC;
+
+SELECT ticket_id, status FROM tickets;
+////////////////
+SELECT passenger_id
+FROM passengers
+WHERE passenger_id = 1042;
+
+SELECT * FROM tickets ORDER BY ticket_id DESC LIMIT 5;
